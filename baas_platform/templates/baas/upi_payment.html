@@ -1,0 +1,45 @@
+{% extends 'baas/base.html' %}
+{% block title %}UPI Payment{% endblock %}
+{% block content %}
+<h2>UPI Payment</h2>
+
+<div class="card" style="max-width:500px;">
+    <h3>Send via UPI</h3>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>From Account</label>
+            <select name="account_id" required>
+                <option value="">-- Select Account --</option>
+                {% for acc in accounts %}
+                <option value="{{ acc.id }}">{{ acc.account_number }} - {{ acc.bank.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>UPI ID</label>
+            <input type="text" name="upi_id" required placeholder="e.g. name@upi or phone@bank">
+        </div>
+        <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" name="amount" required min="1" max="100000" step="0.01">
+        </div>
+        <div class="form-group">
+            <label>Remarks (optional)</label>
+            <input type="text" name="remarks" placeholder="What's this payment for?">
+        </div>
+        <button type="submit" class="btn btn-primary">Pay via UPI</button>
+    </form>
+</div>
+
+<div class="card" style="max-width:500px;">
+    <h3>UPI Payment Limits</h3>
+    <br>
+    <table>
+        <tr><th>Limit Type</th><th>Amount</th></tr>
+        <tr><td>Per Transaction</td><td>₹1,00,000</td></tr>
+        <tr><td>Daily Transactions</td><td>10 per day</td></tr>
+    </table>
+</div>
+{% endblock %}

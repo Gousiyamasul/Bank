@@ -1,0 +1,50 @@
+{% extends 'baas/base.html' %}
+{% block title %}KYC Verification{% endblock %}
+{% block content %}
+<h2>KYC / eKYC Verification</h2>
+
+<div class="card">
+    <h3>KYC Status</h3>
+    <br>
+    {% if profile %}
+        {% if profile.kyc_verified %}
+        <div class="alert alert-success">
+            KYC Verified ✓<br>
+            Document Type: {{ profile.kyc_document_type }}<br>
+            Document Number: {{ profile.kyc_document_number }}
+        </div>
+        {% else %}
+        <div class="alert alert-warning">KYC not yet completed. Please submit your documents below.</div>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% if not profile.kyc_verified %}
+<div class="card" style="max-width:500px;">
+    <h3>Submit KYC Documents</h3>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Document Type</label>
+            <select name="doc_type" required>
+                <option value="">-- Select Document --</option>
+                <option value="Aadhaar Card">Aadhaar Card</option>
+                <option value="PAN Card">PAN Card</option>
+                <option value="Passport">Passport</option>
+                <option value="Driving License">Driving License</option>
+                <option value="Voter ID">Voter ID</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Document Number</label>
+            <input type="text" name="doc_number" required placeholder="Enter document number">
+        </div>
+        <p style="font-size:12px; color:#666; margin-bottom:10px;">
+            Note: In a real system, you would upload the document image. For this demo, document number submission is sufficient.
+        </p>
+        <button type="submit" class="btn btn-success">Submit for Verification</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

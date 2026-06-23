@@ -1,0 +1,49 @@
+{% extends 'baas/base.html' %}
+{% block title %}Balance Enquiry{% endblock %}
+{% block content %}
+<h2>Balance Enquiry</h2>
+
+<div class="card">
+    <h3>Daily Limit: {{ balance_info.0.limit|default:"3" }} checks per account per day</h3>
+</div>
+
+{% if revealed_account %}
+<div class="card">
+    <h3>Account Balance</h3>
+    <br>
+    <table>
+        <tr><th>Account Number</th><td>{{ revealed_account.account_number }}</td></tr>
+        <tr><th>Bank</th><td>{{ revealed_account.bank.name }}</td></tr>
+        <tr><th>Account Type</th><td>{{ revealed_account.get_account_type_display }}</td></tr>
+        <tr><th>Available Balance</th><td><strong>₹{{ revealed_balance }}</strong></td></tr>
+        <tr><th>Checks Used Today</th><td>{{ checks_used }} of {{ balance_info.0.limit }}</td></tr>
+        <tr><th>Checks Remaining</th><td>{{ checks_remaining }}</td></tr>
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Your Accounts</h3>
+    <br>
+    {% for info in balance_info %}
+    <div style="border: 1px solid #ddd; padding: 12px; margin-bottom: 12px; border-radius: 3px;">
+        <strong>{{ info.account.account_number }}</strong> - {{ info.account.bank.name }} ({{ info.account.get_account_type_display }})<br>
+        <small style="color:#666;">Checks today: {{ info.checks_today }} / {{ info.limit }}</small>
+        <div class="limit-bar" style="margin: 6px 0 8px;">
+            <div class="limit-fill {% if info.checks_today >= info.limit %}danger{% endif %}" style="width: {% widthratio info.checks_today info.limit 100 %}%;"></div>
+        </div>
+        {% if info.can_check %}
+        <form method="post" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="account_id" value="{{ info.account.id }}">
+            <button type="submit" class="btn btn-primary">Check Balance</button>
+        </form>
+        {% else %}
+        <span class="badge badge-danger">Limit reached for today</span>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No accounts found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

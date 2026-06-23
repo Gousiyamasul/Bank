@@ -1,0 +1,73 @@
+{% extends 'baas/base.html' %}
+{% block title %}Loan Services{% endblock %}
+{% block content %}
+<h2>Loan Services</h2>
+
+<div class="grid2">
+    <div class="card">
+        <h3>Apply for Loan</h3>
+        <br>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Account</label>
+                <select name="account_id" required>
+                    <option value="">-- Select Account --</option>
+                    {% for acc in accounts %}
+                    <option value="{{ acc.id }}">{{ acc.account_number }} - {{ acc.bank.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Loan Type</label>
+                <select name="loan_type" required>
+                    <option value="">-- Select --</option>
+                    <option value="personal">Personal Loan</option>
+                    <option value="home">Home Loan</option>
+                    <option value="auto">Auto Loan</option>
+                    <option value="education">Education Loan</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Loan Amount (₹)</label>
+                <input type="number" name="amount" required min="10000" step="100" placeholder="Minimum ₹10,000">
+            </div>
+            <div class="form-group">
+                <label>Tenure (Months)</label>
+                <select name="tenure" required>
+                    <option value="12">12 Months</option>
+                    <option value="24">24 Months</option>
+                    <option value="36">36 Months</option>
+                    <option value="48">48 Months</option>
+                    <option value="60">60 Months</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Purpose</label>
+                <textarea name="purpose" rows="3" placeholder="Brief purpose of the loan"></textarea>
+            </div>
+            <p style="font-size:12px; color:#666;">Interest rate: 10.5% p.a. | Processing fee: 1%</p>
+            <br>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>My Loan Applications</h3>
+        <br>
+        {% for loan in loans %}
+        <div style="border:1px solid #ddd; padding:10px; margin-bottom:10px; border-radius:3px;">
+            <strong>{{ loan.get_loan_type_display }}</strong><br>
+            <small>Amount: ₹{{ loan.amount }} | Tenure: {{ loan.tenure_months }} months</small><br>
+            <small>EMI: ₹{{ loan.emi_amount }}/month</small><br>
+            <small style="color:#666;">Applied: {{ loan.applied_at|date:"d M Y" }}</small><br>
+            <span class="badge badge-{% if loan.status == 'approved' %}success{% elif loan.status == 'rejected' %}danger{% elif loan.status == 'disbursed' %}info{% else %}warning{% endif %}">
+                {{ loan.get_status_display }}
+            </span>
+        </div>
+        {% empty %}
+        <p>No loan applications found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

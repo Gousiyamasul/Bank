@@ -1,0 +1,58 @@
+{% extends 'baas/base.html' %}
+{% block title %}Beneficiary Management{% endblock %}
+{% block content %}
+<h2>Beneficiary Management</h2>
+
+<div class="grid2">
+    <div class="card">
+        <h3>Add Beneficiary</h3>
+        <br>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+                <label>Beneficiary Name</label>
+                <input type="text" name="name" required>
+            </div>
+            <div class="form-group">
+                <label>Account Number</label>
+                <input type="text" name="account_number" required>
+            </div>
+            <div class="form-group">
+                <label>Bank</label>
+                <select name="bank" required>
+                    <option value="">-- Select Bank --</option>
+                    {% for bank in banks %}
+                    <option value="{{ bank.id }}">{{ bank.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>IFSC Code</label>
+                <input type="text" name="ifsc_code" required>
+            </div>
+            <button type="submit" class="btn btn-success">Add Beneficiary</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Saved Beneficiaries</h3>
+        <br>
+        {% for b in beneficiaries %}
+        <div style="border:1px solid #ddd; padding:10px; margin-bottom:10px; border-radius:3px;">
+            <strong>{{ b.name }}</strong><br>
+            <small>{{ b.account_number }} | {{ b.bank.name }} | {{ b.ifsc_code }}</small><br>
+            <br>
+            <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="bene_id" value="{{ b.id }}">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Remove this beneficiary?')">Remove</button>
+            </form>
+        </div>
+        {% empty %}
+        <p>No beneficiaries added yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

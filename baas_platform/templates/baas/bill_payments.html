@@ -1,0 +1,64 @@
+{% extends 'baas/base.html' %}
+{% block title %}Bill Payments{% endblock %}
+{% block content %}
+<h2>Bill Payments</h2>
+
+<div class="grid2">
+    <div class="card">
+        <h3>Pay a Bill</h3>
+        <br>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>From Account</label>
+                <select name="account_id" required>
+                    <option value="">-- Select Account --</option>
+                    {% for acc in accounts %}
+                    <option value="{{ acc.id }}">{{ acc.account_number }} - {{ acc.bank.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Bill Type</label>
+                <select name="bill_type" required>
+                    <option value="">-- Select Type --</option>
+                    <option value="electricity">Electricity</option>
+                    <option value="water">Water</option>
+                    <option value="gas">Gas</option>
+                    <option value="broadband">Broadband</option>
+                    <option value="mobile">Mobile Recharge</option>
+                    <option value="insurance">Insurance</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Biller Name</label>
+                <input type="text" name="biller_name" required placeholder="e.g. BESCOM, BWSSB">
+            </div>
+            <div class="form-group">
+                <label>Consumer / Account Number</label>
+                <input type="text" name="consumer_number" required>
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" name="amount" required min="1" max="100000" step="0.01">
+            </div>
+            <button type="submit" class="btn btn-primary">Pay Bill</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Recent Bill Payments</h3>
+        <br>
+        {% for bill in bill_history %}
+        <div style="border-bottom:1px solid #eee; padding:8px 0;">
+            <strong>{{ bill.get_bill_type_display }}</strong> - {{ bill.biller_name }}<br>
+            <small>Consumer: {{ bill.consumer_number }} | ₹{{ bill.amount }}</small><br>
+            <small style="color:#666;">{{ bill.paid_at|date:"d M Y H:i" }}</small>
+            <span class="badge badge-success" style="float:right;">{{ bill.status|title }}</span>
+        </div>
+        {% empty %}
+        <p>No bill payments yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

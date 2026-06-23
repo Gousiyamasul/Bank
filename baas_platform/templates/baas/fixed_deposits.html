@@ -1,0 +1,66 @@
+{% extends 'baas/base.html' %}
+{% block title %}Fixed Deposits{% endblock %}
+{% block content %}
+<h2>Fixed / Recurring Deposits</h2>
+
+<div class="card">
+    <h3>Interest Rates</h3>
+    <br>
+    <table style="max-width:400px;">
+        <tr><th>Tenure</th><th>Interest Rate</th></tr>
+        <tr><td>6 Months</td><td>5.5% p.a.</td></tr>
+        <tr><td>12 Months</td><td>6.5% p.a.</td></tr>
+        <tr><td>24 Months</td><td>7.0% p.a.</td></tr>
+        <tr><td>36 Months</td><td>7.5% p.a.</td></tr>
+    </table>
+</div>
+
+<div class="grid2">
+    <div class="card">
+        <h3>Create Fixed Deposit</h3>
+        <br>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>From Account</label>
+                <select name="account_id" required>
+                    <option value="">-- Select Account --</option>
+                    {% for acc in accounts %}
+                    <option value="{{ acc.id }}">{{ acc.account_number }} - {{ acc.bank.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Principal Amount (₹)</label>
+                <input type="number" name="amount" required min="1000" step="0.01" placeholder="Minimum ₹1000">
+            </div>
+            <div class="form-group">
+                <label>Tenure (Months)</label>
+                <select name="tenure" required>
+                    <option value="">-- Select --</option>
+                    <option value="6">6 Months - 5.5%</option>
+                    <option value="12">12 Months - 6.5%</option>
+                    <option value="24">24 Months - 7.0%</option>
+                    <option value="36">36 Months - 7.5%</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create FD</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Your Fixed Deposits</h3>
+        <br>
+        {% for fd in fds %}
+        <div style="border:1px solid #ddd; padding:10px; margin-bottom:10px; border-radius:3px;">
+            <strong>Principal: ₹{{ fd.principal_amount }}</strong><br>
+            <small>Rate: {{ fd.interest_rate }}% | Tenure: {{ fd.tenure_months }} months</small><br>
+            <small>Maturity: ₹{{ fd.maturity_amount }} on {{ fd.maturity_date }}</small><br>
+            <span class="badge badge-{% if fd.status == 'active' %}success{% else %}warning{% endif %}">{{ fd.status|title }}</span>
+        </div>
+        {% empty %}
+        <p>No fixed deposits found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

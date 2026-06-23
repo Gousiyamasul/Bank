@@ -1,0 +1,122 @@
+{% extends 'baas/base.html' %}
+{% block title %}Dashboard - BaaS Platform{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="grid3">
+    <div class="stat-box">
+        <h4>Total Accounts</h4>
+        <div class="value">{{ accounts|length }}</div>
+    </div>
+    <div class="stat-box">
+        <h4>Transactions Today</h4>
+        <div class="value">{{ txn_count_today }} / {{ txn_limit }}</div>
+    </div>
+    <div class="stat-box">
+        <h4>Balance Checks / Day</h4>
+        <div class="value">{{ balance_check_limit }}</div>
+    </div>
+</div>
+
+<br>
+<div class="card">
+    <h3>Your Accounts</h3>
+    <br>
+    <table>
+        <tr>
+            <th>Account Number</th>
+            <th>Bank</th>
+            <th>Type</th>
+            <th>Status</th>
+        </tr>
+        {% for acc in accounts %}
+        <tr>
+            <td>{{ acc.account_number }}</td>
+            <td>{{ acc.bank.name }}</td>
+            <td>{{ acc.get_account_type_display }}</td>
+            <td>
+                <span class="badge badge-{% if acc.status == 'active' %}success{% else %}danger{% endif %}">
+                    {{ acc.status|title }}
+                </span>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center">No accounts found.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h3>Recent Transactions</h3>
+    <br>
+    <table>
+        <tr>
+            <th>Reference</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Description</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+        {% for txn in recent_transactions %}
+        <tr>
+            <td>{{ txn.reference_number }}</td>
+            <td>{{ txn.get_transaction_type_display }}</td>
+            <td>₹{{ txn.amount }}</td>
+            <td>{{ txn.description }}</td>
+            <td>{{ txn.created_at|date:"d M Y H:i" }}</td>
+            <td>
+                <span class="badge badge-{% if txn.status == 'success' %}success{% elif txn.status == 'failed' %}danger{% else %}warning{% endif %}">
+                    {{ txn.status|title }}
+                </span>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center">No recent transactions.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h3>Quick Links</h3>
+    <br>
+    <a href="{% url 'balance_enquiry' %}" class="btn btn-primary">Check Balance</a> &nbsp;
+    <a href="{% url 'fund_transfer' %}" class="btn btn-success">Fund Transfer</a> &nbsp;
+    <a href="{% url 'bill_payments' %}" class="btn btn-warning">Pay Bills</a> &nbsp;
+    <a href="{% url 'upi_payment' %}" class="btn btn-primary">UPI Payment</a> &nbsp;
+    <a href="{% url 'transaction_history' %}" class="btn btn-warning">View All Transactions</a>
+</div>
+
+<div class="card">
+    <h3>Platform Features</h3>
+    <br>
+    <div class="grid3">
+        <div>
+            <strong>Security Rules</strong><br>
+            <ul style="margin-left:18px; font-size:13px; margin-top:6px;">
+                <li>Balance check: max <strong>{{ balance_check_limit }} times/day</strong> per account</li>
+                <li>Transactions: max <strong>{{ txn_limit }} per day</strong></li>
+                <li>Max single txn: <strong>₹1,00,000</strong></li>
+            </ul>
+        </div>
+        <div>
+            <strong>Banking Services</strong><br>
+            <ul style="margin-left:18px; font-size:13px; margin-top:6px;">
+                <li>Fund Transfer (NEFT/RTGS/IMPS)</li>
+                <li>UPI Payments</li>
+                <li>Bill Payments</li>
+                <li>Fixed Deposits</li>
+            </ul>
+        </div>
+        <div>
+            <strong>Loan & Support</strong><br>
+            <ul style="margin-left:18px; font-size:13px; margin-top:6px;">
+                <li>Loan Applications</li>
+                <li>EMI Repayment</li>
+                <li>KYC Verification</li>
+                <li>Dispute & Support</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

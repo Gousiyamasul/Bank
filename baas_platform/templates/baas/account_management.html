@@ -1,0 +1,93 @@
+{% extends 'baas/base.html' %}
+{% block title %}Account Management{% endblock %}
+{% block content %}
+<h2>Account Management</h2>
+
+<div class="card">
+    <h3>Update Profile</h3>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_profile">
+        <div class="grid2">
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" value="{{ user.first_name }}" disabled style="background:#f8f8f8;">
+            </div>
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" value="{{ user.last_name }}" disabled style="background:#f8f8f8;">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" value="{{ user.email }}">
+        </div>
+        <div class="form-group">
+            <label>Phone</label>
+            <input type="text" value="{{ profile.phone }}" disabled style="background:#f8f8f8;">
+        </div>
+        <div class="form-group">
+            <label>Address</label>
+            <textarea name="address" rows="3">{{ profile.address }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Profile</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Add New Account</h3>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_account">
+        <div class="grid2">
+            <div class="form-group">
+                <label>Bank</label>
+                <select name="bank_id" required>
+                    <option value="">-- Select Bank --</option>
+                    {% for bank in banks %}
+                    <option value="{{ bank.id }}">{{ bank.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Account Type</label>
+                <select name="account_type" required>
+                    <option value="savings">Savings</option>
+                    <option value="current">Current</option>
+                    <option value="salary">Salary</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success">Create Account</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>All Accounts</h3>
+    <br>
+    <table>
+        <tr>
+            <th>Account Number</th>
+            <th>Bank</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Created</th>
+        </tr>
+        {% for acc in accounts %}
+        <tr>
+            <td>{{ acc.account_number }}</td>
+            <td>{{ acc.bank.name }}</td>
+            <td>{{ acc.get_account_type_display }}</td>
+            <td>
+                <span class="badge badge-{% if acc.status == 'active' %}success{% else %}danger{% endif %}">
+                    {{ acc.status|title }}
+                </span>
+            </td>
+            <td>{{ acc.created_at|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

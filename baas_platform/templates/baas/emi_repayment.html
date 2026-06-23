@@ -1,0 +1,67 @@
+{% extends 'baas/base.html' %}
+{% block title %}EMI Repayment{% endblock %}
+{% block content %}
+<h2>EMI & Loan Repayment</h2>
+
+{% if approved_loans %}
+<div class="card">
+    <h3>Pay EMI</h3>
+    <br>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Select Loan</label>
+            <select name="loan_id" required>
+                <option value="">-- Select Loan --</option>
+                {% for loan in approved_loans %}
+                <option value="{{ loan.id }}">
+                    {{ loan.get_loan_type_display }} - ₹{{ loan.amount }} - EMI: ₹{{ loan.emi_amount }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>From Account</label>
+            <select name="account_id" required>
+                <option value="">-- Select Account --</option>
+                {% for acc in accounts %}
+                <option value="{{ acc.id }}">{{ acc.account_number }} - {{ acc.bank.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Pay EMI</button>
+    </form>
+</div>
+{% else %}
+<div class="card">
+    <p>No approved loans found. <a href="{% url 'loan_services' %}">Apply for a loan</a> first.</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Active Loans</h3>
+    <br>
+    <table>
+        <tr>
+            <th>Loan Type</th>
+            <th>Principal</th>
+            <th>Tenure</th>
+            <th>Interest Rate</th>
+            <th>EMI Amount</th>
+            <th>Status</th>
+        </tr>
+        {% for loan in approved_loans %}
+        <tr>
+            <td>{{ loan.get_loan_type_display }}</td>
+            <td>₹{{ loan.amount }}</td>
+            <td>{{ loan.tenure_months }} months</td>
+            <td>{{ loan.interest_rate }}%</td>
+            <td>₹{{ loan.emi_amount }}</td>
+            <td><span class="badge badge-success">{{ loan.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center">No active loans.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
